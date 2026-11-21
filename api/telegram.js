@@ -6,6 +6,10 @@ import { enqueueJob } from "../lib/queue.js";
 import { kickBridgeWorker } from "../lib/kick-worker.js";
 import { encodeSameAccountPayload, resolveClaimAccess } from "../lib/claim-quota.js";
 import {
+  buildTelegramHelpMessage,
+  buildTelegramLoginTutorialMessage
+} from "../lib/login-tutorials.js";
+import {
   upsertUser,
   checkUserWarranty,
   getPackages,
@@ -1324,34 +1328,30 @@ async function handleAmbilToken(chatId, from, mode = null, selectedCountry = nul
   console.log(`Queued auto-generate job ${job.id} (country: ${normalizedCountry}) for user ${from?.id}`);
 }
 
-async function handleHelp(chatId) {
-  const helpLines = [
-    "📖 <b>Panduan Penggunaan Bot:</b>",
-    "",
-    "1️⃣ Klik tombol <b>🍿 Ambil Token / Link</b> atau ketik /ambil.",
-    "2️⃣ Tunggu bot memproses akun Netflix dari server.",
-    "3️⃣ Anda akan menerima link khusus perangkat:",
-    "   • 🖥️ Link PC / Laptop",
-    "   • 📱 Link HP / Mobile",
-    "   • 📺 Link Smart TV",
-    "4️⃣ Buka link tersebut di perangkat yang sesuai.",
-    "",
-    "🔑 <b>Voucher & Garansi:</b>",
-    "• Cek masa berlaku garansi Anda dengan /cek",
-    "• Beli paket melalui menu /paket",
-    "• Tukarkan kode voucher dengan <code>/redeem KODE</code>",
-    "",
-    "⚡ <i>Powered by iLink.in Store</i>"
-  ];
+async function handleHelp(chatId, messageId = null) {
+  const { html, reply_markup } = buildTelegramHelpMessage();
 
-  await sendMessage(chatId, helpLines.join("\n"), {
-    reply_markup: {
-      inline_keyboard: [
-        [{ text: "🌐 Akses Website", url: "https://link-netflix.vercel.app" }],
-        [{ text: "🔙 Menu Utama", callback_data: "start" }]
-      ]
-    }
-  });
+  if (messageId) {
+    try {
+      await editMessage(chatId, messageId, html, { reply_markup });
+      return;
+    } catch {}
+  }
+
+  await sendMessage(chatId, html, { reply_markup });
+}
+
+async function handleLoginTutorial(chatId, deviceKey = "tv", messageId = null) {
+  const { html, reply_markup } = buildTelegramLoginTutorialMessage(deviceKey);
+
+  if (messageId) {
+    try {
+      await editMessage(chatId, messageId, html, { reply_markup });
+      return;
+    } catch {}
+  }
+
+  await sendMessage(chatId, html, { reply_markup });
 }
 
 function buildRecordingKeyboard(rec) {
@@ -2153,6 +2153,16 @@ async function handleMessage(message) {
     return;
   }
 
+  if (/^\/(?:tutorial|caralogin|panduan)(?:@\w+)?(?:\s+(\w+))?$/i.test(rawText)) {
+    const match = rawText.match(/^\/(?:tutorial|caralogin|panduan)(?:@\w+)?(?:\s+(\w+))?$/i);
+    if (match?.[1]) {
+      await handleLoginTutorial(chatId, match[1]);
+    } else {
+      await handleHelp(chatId);
+    }
+    return;
+  }
+
   // Admin Direct Commands
   if (isAdmin(from?.id)) {
     if (/^\/admin(?:@\w+)?$/i.test(rawText)) {
@@ -2588,6 +2598,15 @@ async function handleCallbackQuery(callbackQuery) {
   if (data === "paket") return handlePaket(chatId);
   if (data === "redeem_info") return handleRedeemCommand(chatId, from, "");
   if (data === "bantuan") return handleHelp(chatId);
+  if (data === "bantuan_edit") return handleHelp(chatId, messageId);
+  if (data.startsWith("tutorial_login:")) {
+    const deviceKey = data.replace("tutorial_login:", "").trim();
+    return handleLoginTutorial(chatId, deviceKey, messageId);
+  }
+  if (data.startsWith("tutorial_login_new:")) {
+    const deviceKey = data.replace("tutorial_login_new:", "").trim();
+    return handleLoginTutorial(chatId, deviceKey, null);
+  }
 
   // Admin actions
   if (!isAdmin(from?.id)) return;

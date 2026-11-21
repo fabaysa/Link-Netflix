@@ -1312,9 +1312,112 @@
     </div>
 
     </div><aside class="portal-guide"><p class="hero-eyebrow">SEBELUM LAMPU DIREdupkan</p><h2>Tiga langkah. <br>Lalu, nikmati.</h2><ol><li><strong>Cek kode akses</strong><p>Lihat masa aktif dan kuota harian.</p></li><li><strong>Ambil akses</strong><p>Pilih akun baru atau akun sebelumnya.</p></li><li><strong>Pilih layar</strong><p>Buka link untuk PC, HP, atau TV.</p></li></ol></aside></div>
-    <section class="device-strip" aria-label="Perangkat yang didukung"><p>SATU AKSES.<br>BANYAK CARA MENIKMATI.</p><article><span aria-hidden="true">▱</span><h3>PC / Laptop</h3><p>Layar besar, sesi panjang.</p></article><article><span aria-hidden="true">▯</span><h3>HP / Mobile</h3><p>Lanjut di mana saja.</p></article><article><span aria-hidden="true">▭</span><h3>Smart TV</h3><p>Saatnya ambil sofa.</p></article></section>
+    <section class="device-strip" aria-label="Perangkat yang didukung"><p>SATU AKSES.<br>BANYAK CARA MENIKMATI.</p><article><button type="button" class="device-strip-btn" onclick="openLoginTutorial('desktop')"><span aria-hidden="true">▱</span><h3>PC / Laptop</h3><p>Layar besar, sesi panjang. Lihat cara login.</p></button></article><article><button type="button" class="device-strip-btn" onclick="openLoginTutorial('mobile')"><span aria-hidden="true">▯</span><h3>HP / Mobile</h3><p>Lanjut di mana saja. Lihat cara login.</p></button></article><article><button type="button" class="device-strip-btn" onclick="openLoginTutorial('tv')"><span aria-hidden="true">▭</span><h3>Smart TV</h3><p>Saatnya ambil sofa. Lihat cara login.</p></button></article></section>
+
+    <!-- ======================================================== -->
+    <!-- PANDUAN LOGIN URL (SMART TV, MOBILE, DESKTOP - RED ROOM) -->
+    <!-- ======================================================== -->
+    <section class="login-tutorial-section" id="panduan" aria-labelledby="tutorialHeading">
+      <div class="tutorial-header">
+        <div class="tutorial-heading-group">
+          <p class="hero-eyebrow">PANDUAN LOGIN URL</p>
+          <h2 id="tutorialHeading">Masuk dalam satu menit. Pilih layarmu.</h2>
+          <p>Ikuti langkah singkat sesuai perangkat untuk login otomatis dengan URL Login Netflix.</p>
+        </div>
+
+        <div class="tutorial-tabs" role="tablist" aria-label="Pilih perangkat panduan login">
+          <button type="button" class="tutorial-tab-btn active" role="tab" id="tutTabTv" aria-selected="true" aria-controls="tutorialPanel" data-device="tv">
+            <span class="tutorial-tab-num">01</span> Smart TV
+          </button>
+          <button type="button" class="tutorial-tab-btn" role="tab" id="tutTabMobile" aria-selected="false" aria-controls="tutorialPanel" data-device="mobile">
+            <span class="tutorial-tab-num">02</span> Mobile
+          </button>
+          <button type="button" class="tutorial-tab-btn" role="tab" id="tutTabDesktop" aria-selected="false" aria-controls="tutorialPanel" data-device="desktop">
+            <span class="tutorial-tab-num">03</span> Desktop
+          </button>
+        </div>
+      </div>
+
+      <div class="tutorial-grid" id="tutorialPanel" role="tabpanel" aria-labelledby="tutTabTv">
+        <div class="tutorial-paper-card">
+          <div>
+            <div class="tutorial-card-meta">
+              <span class="tutorial-device-eyebrow" id="tutDeviceEyebrow">SMART TV / ANDROID TV</span>
+              <span class="tutorial-url-badge" id="tutUrlBadge">netflix.com/tv9?nftoken=... | Aktif 1 jam</span>
+            </div>
+            <h3 class="tutorial-card-title" id="tutCardTitle">Login Smart TV dengan kode 8 digit</h3>
+            <p class="tutorial-card-lead" id="tutCardLead">Buka link TV di browser HP atau Laptop, lalu masukkan kode yang muncul di layar TV.</p>
+
+            <ol class="tutorial-steps" id="tutStepsList">
+              <li>
+                <span class="tutorial-step-num">01</span>
+                <div class="tutorial-step-body">
+                  <strong>Buka aplikasi Netflix di Smart TV</strong>
+                  <p>Pilih menu Masuk (Sign In), lalu pilih opsi masuk lewat web sampai muncul kode 8 digit (XXXX-XXXX) di layar TV.</p>
+                </div>
+              </li>
+              <li>
+                <span class="tutorial-step-num">02</span>
+                <div class="tutorial-step-body">
+                  <strong>Buka URL Smart TV di browser HP atau Laptop</strong>
+                  <p>Salin link TV / Smart TV dari hasil klaim, lalu tempel di Chrome atau Safari pada HP/Laptop (hindari browser dalam aplikasi).</p>
+                </div>
+              </li>
+              <li>
+                <span class="tutorial-step-num">03</span>
+                <div class="tutorial-step-body">
+                  <strong>Ketik kode 8 digit dari layar TV</strong>
+                  <p>Halaman aktivasi otomatis login ke akun Netflix. Masukkan 8 digit kode yang tampil di layar TV lalu klik Lanjutkan.</p>
+                </div>
+              </li>
+              <li>
+                <span class="tutorial-step-num">04</span>
+                <div class="tutorial-step-body">
+                  <strong>TV otomatis masuk dan siap ditonton</strong>
+                  <p>Tunggu beberapa detik hingga layar TV berpindah ke daftar profil Netflix. Sesi tontonan tetap aktif normal setelah masuk.</p>
+                </div>
+              </li>
+            </ol>
+
+            <div class="tutorial-tip-strip" id="tutTipStrip" style="display:none;"></div>
+          </div>
+
+          <div class="tutorial-actions">
+            <button type="button" class="btn btn-primary" id="btnTutClaimNow">Klaim URL Login Sekarang</button>
+            <button type="button" class="btn btn-secondary" id="btnTutNextDevice">Lanjut: Panduan Mobile</button>
+          </div>
+        </div>
+
+        <aside class="tutorial-companion" aria-label="Ilustrasi alur login dan catatan penting">
+          <div class="tutorial-diagram-box">
+            <p class="tutorial-diagram-eyebrow" id="tutDiagramEyebrow">ALUR PAIRING SMART TV</p>
+            <div id="tutDiagramCanvas"></div>
+            <p class="tutorial-diagram-caption" id="tutDiagramCaption">Tanpa ketik email/password di remote TV. Cukup pairing 8 digit.</p>
+          </div>
+
+          <div>
+            <p class="tutorial-notes-heading">HAL PENTING SAAT LOGIN</p>
+            <div class="tutorial-notes-list">
+              <div class="tutorial-note-item is-priority">
+                <strong>Masa berlaku URL login 1 jam</strong>
+                <p>Batas 1 jam hanya untuk membuka link. Setelah berhasil masuk ke Netflix, sesi tontonan tetap aktif normal.</p>
+              </div>
+              <div class="tutorial-note-item">
+                <strong>Link kadaluarsa? Klik Akun Sama</strong>
+                <p>Generate link baru pada akun yang sama tidak mengurangi kredit harian Anda selama garansi masih aktif.</p>
+              </div>
+              <div class="tutorial-note-item">
+                <strong>Pakai browser Chrome / Safari asli</strong>
+                <p>Hindari membuka URL dari browser bawaan Telegram atau WhatsApp agar proses login tidak terblokir.</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
     <!-- FAQ Accordion -->
-    <div class="faq-section" id="panduan">
+    <div class="faq-section" id="faq">
       <div class="faq-title">
         <span>Panduan & pertanyaan umum</span>
       </div>
@@ -2421,6 +2524,7 @@
       let devicesHtml = "";
       for (const dev of devices) {
         const safeUrl = dev.url.replace(/"/g, "&quot;");
+        const guideKey = dev.id === "tv" ? "tv" : (dev.id === "mobile" ? "mobile" : "desktop");
         devicesHtml += `
           <div class="device-card">
             <div class="device-top">
@@ -2439,6 +2543,9 @@
               </a>
               <button class="btn btn-copy" type="button" onclick="copyToClipboard('${safeUrl}', this)">
                 📋 Salin Link
+              </button>
+              <button class="btn btn-guide-link" type="button" onclick="openLoginTutorial('${guideKey}')">
+                Cara Login
               </button>
             </div>
           </div>
@@ -2710,6 +2817,7 @@
       let devicesHtml = "";
       for (const dev of devices) {
         const safeUrl = dev.url.replace(/"/g, "&quot;");
+        const guideKey = dev.id === "tv" ? "tv" : (dev.id === "mobile" ? "mobile" : "desktop");
         devicesHtml += `
           <div class="device-card">
             <div class="device-top">
@@ -2718,8 +2826,9 @@
             </div>
             <div class="device-url-wrap"><span class="device-url-text">${safeUrl}</span></div>
             <div class="device-actions">
-              <a class="btn btn-open" href="${safeUrl}" target="_blank">🌐 Buka</a>
+              <a class="btn btn-open" href="${safeUrl}" target="_blank" rel="noopener noreferrer">🌐 Buka</a>
               <button class="btn btn-copy" type="button" onclick="copyToClipboard('${safeUrl}', this)">📋 Salin Link</button>
+              <button class="btn btn-guide-link" type="button" onclick="openLoginTutorial('${guideKey}')">Cara Login</button>
             </div>
           </div>
         `;
@@ -2782,6 +2891,279 @@
       `;
       cookieResultSection.style.display = "block";
     }
+
+    // ========================================================
+    // PANDUAN LOGIN URL (SMART TV, MOBILE, DESKTOP)
+    // ========================================================
+    const LOGIN_TUTORIAL_DATA = {
+      tv: {
+        tabId: "tutTabTv",
+        eyebrow: "SMART TV / ANDROID TV",
+        urlBadge: "netflix.com/tv9?nftoken=... | Aktif 1 jam",
+        title: "Login Smart TV dengan kode 8 digit",
+        lead: "Buka link TV di browser HP atau Laptop, lalu masukkan kode yang muncul di layar TV.",
+        nextKey: "mobile",
+        nextLabel: "Lanjut: Panduan Mobile",
+        tip: "",
+        diagramEyebrow: "ALUR PAIRING SMART TV",
+        diagramCaption: "Tanpa ketik email/password di remote TV. Cukup pairing 8 digit.",
+        diagramSvg: `
+          <svg class="tutorial-diagram-svg" viewBox="0 0 340 156" role="img" aria-label="Ilustrasi pairing kode 8 digit Smart TV ke browser HP">
+            <rect x="6" y="14" width="166" height="106" rx="6" fill="#19181b" stroke="#464446" stroke-width="2"/>
+            <rect x="77" y="120" width="24" height="10" fill="#464446"/>
+            <rect x="53" y="130" width="72" height="4" rx="2" fill="#464446"/>
+            <rect x="14" y="22" width="150" height="90" rx="3" fill="#0b0b0d"/>
+            <rect x="75" y="32" width="28" height="4" rx="2" fill="#e50914"/>
+            <text x="89" y="54" text-anchor="middle" fill="#aaa3a0" font-size="9" font-weight="700" letter-spacing="1.1">KODE LAYAR TV</text>
+            <rect x="29" y="64" width="120" height="32" rx="4" fill="#1f1d21" stroke="#e50914" stroke-width="1.2"/>
+            <text x="89" y="85" text-anchor="middle" fill="#f1eee8" font-size="14" font-weight="700" letter-spacing="1.1">4829 - 1047</text>
+
+            <line x1="184" y1="68" x2="212" y2="68" stroke="#e50914" stroke-width="2"/>
+            <polyline points="207,62 214,68 207,74" fill="none" stroke="#f02530" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <rect x="226" y="8" width="104" height="134" rx="10" fill="#19181b" stroke="#464446" stroke-width="2"/>
+            <rect x="232" y="16" width="92" height="118" rx="6" fill="#f1eee8"/>
+            <rect x="238" y="24" width="80" height="16" rx="3" fill="#e3ddd7"/>
+            <text x="278" y="35" text-anchor="middle" fill="#282527" font-size="8" font-weight="700">netflix.com/tv9</text>
+            <text x="278" y="55" text-anchor="middle" fill="#5c5856" font-size="8" font-weight="700">Masukkan kode TV</text>
+            <rect x="238" y="64" width="80" height="22" rx="3" fill="#ffffff" stroke="#c8c2bc" stroke-width="1"/>
+            <text x="278" y="79" text-anchor="middle" fill="#171719" font-size="10" font-weight="700">4829-1047</text>
+            <rect x="238" y="94" width="80" height="24" rx="3" fill="#e50914"/>
+            <text x="278" y="109" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">Lanjutkan</text>
+          </svg>
+        `,
+        steps: [
+          {
+            title: "Buka aplikasi Netflix di Smart TV",
+            desc: "Pilih menu Masuk (Sign In), lalu pilih opsi masuk lewat web sampai muncul kode 8 digit (XXXX-XXXX) di layar TV."
+          },
+          {
+            title: "Buka URL Smart TV di browser HP atau Laptop",
+            desc: "Salin link TV / Smart TV dari hasil klaim, lalu tempel di Chrome atau Safari pada HP/Laptop (hindari browser dalam aplikasi)."
+          },
+          {
+            title: "Ketik kode 8 digit dari layar TV",
+            desc: "Halaman aktivasi otomatis login ke akun Netflix. Masukkan 8 digit kode yang tampil di layar TV lalu klik Lanjutkan."
+          },
+          {
+            title: "TV otomatis masuk dan siap ditonton",
+            desc: "Tunggu beberapa detik hingga layar TV berpindah ke daftar profil Netflix. Sesi tontonan tetap aktif normal setelah masuk."
+          }
+        ]
+      },
+      mobile: {
+        tabId: "tutTabMobile",
+        eyebrow: "HP / MOBILE (ANDROID & IOS)",
+        urlBadge: "netflix.com/unsupported?nftoken=... | Aktif 1 jam",
+        title: "Login di Aplikasi Netflix HP",
+        lead: "Tempel link Mobile di browser utama HP agar otomatis membuka aplikasi Netflix resmi dalam kondisi login.",
+        nextKey: "desktop",
+        nextLabel: "Lanjut: Panduan Desktop",
+        tip: "Tips Mobile: Jika tidak langsung pindah ke aplikasi, ketuk tombol \"Buka di Aplikasi\" pada banner bagian atas browser Anda.",
+        diagramEyebrow: "ALUR LOGIN MOBILE (BROWSER KE APP)",
+        diagramCaption: "Gunakan Chrome (Android) atau Safari (iOS) agar pengalihan ke aplikasi Netflix berjalan lancar.",
+        diagramSvg: `
+          <svg class="tutorial-diagram-svg" viewBox="0 0 340 156" role="img" aria-label="Ilustrasi buka URL Mobile di Chrome atau Safari lalu otomatis masuk ke aplikasi Netflix">
+            <rect x="22" y="10" width="114" height="134" rx="10" fill="#19181b" stroke="#464446" stroke-width="2"/>
+            <rect x="28" y="18" width="102" height="118" rx="6" fill="#f1eee8"/>
+            <text x="79" y="34" text-anchor="middle" fill="#5c5856" font-size="8" font-weight="700">CHROME / SAFARI</text>
+            <rect x="35" y="42" width="88" height="22" rx="3" fill="#ffffff" stroke="#c8c2bc" stroke-width="1"/>
+            <text x="79" y="56" text-anchor="middle" fill="#171719" font-size="8" font-weight="700">/unsupported?nf...</text>
+            <rect x="35" y="74" width="88" height="24" rx="3" fill="#e50914"/>
+            <text x="79" y="89" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700">Buka di Aplikasi</text>
+            <text x="79" y="118" text-anchor="middle" fill="#5c5856" font-size="8">Otomatis redirect</text>
+
+            <line x1="150" y1="77" x2="188" y2="77" stroke="#e50914" stroke-width="2"/>
+            <polyline points="183,71 190,77 183,83" fill="none" stroke="#f02530" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <rect x="204" y="10" width="114" height="134" rx="10" fill="#19181b" stroke="#e50914" stroke-width="1.8"/>
+            <rect x="210" y="18" width="102" height="118" rx="6" fill="#0b0b0d"/>
+            <rect x="247" y="30" width="28" height="4" rx="2" fill="#e50914"/>
+            <text x="261" y="52" text-anchor="middle" fill="#f1eee8" font-size="10" font-weight="700">APP NETFLIX</text>
+            <rect x="224" y="64" width="32" height="32" rx="4" fill="#242125" stroke="#464446"/>
+            <rect x="266" y="64" width="32" height="32" rx="4" fill="#242125" stroke="#e50914"/>
+            <text x="261" y="116" text-anchor="middle" fill="#aaa3a0" font-size="8.5" font-weight="700">Login otomatis aktif</text>
+          </svg>
+        `,
+        steps: [
+          {
+            title: "Siapkan aplikasi Netflix resmi di HP",
+            desc: "Pastikan aplikasi Netflix sudah terpasang (Android / iOS) dan sudah keluar (logout) dari akun lama."
+          },
+          {
+            title: "Salin URL HP / Mobile dari hasil klaim",
+            desc: "Tekan tombol Salin Link pada kartu HP / Mobile (pastikan pakai dalam batas waktu 1 jam)."
+          },
+          {
+            title: "Buka di Chrome (Android) atau Safari (iOS)",
+            desc: "Tempel URL di browser utama HP. Hindari klik langsung lewat browser dalam Telegram atau WhatsApp."
+          },
+          {
+            title: "Otomatis dialihkan ke aplikasi Netflix",
+            desc: "Browser akan membuka aplikasi Netflix dalam kondisi sudah login. Pilih profil dan mulai menonton."
+          }
+        ]
+      },
+      desktop: {
+        tabId: "tutTabDesktop",
+        eyebrow: "DESKTOP (PC / LAPTOP)",
+        urlBadge: "netflix.com/?nftoken=... | Aktif 1 jam",
+        title: "Login Langsung di Browser PC",
+        lead: "Cukup buka link PC / Laptop pada tab baru untuk masuk otomatis tanpa email atau password.",
+        nextKey: "tv",
+        nextLabel: "Kembali: Panduan Smart TV",
+        tip: "Tips Desktop: Jangan tutup tab sebelum halaman profil termuat penuh agar sesi login tersimpan di browser Anda.",
+        diagramEyebrow: "ALUR LOGIN DESKTOP (BROWSER)",
+        diagramCaption: "Mendukung Chrome, Microsoft Edge, Firefox, dan Safari tanpa ekstensi tambahan.",
+        diagramSvg: `
+          <svg class="tutorial-diagram-svg" viewBox="0 0 340 156" role="img" aria-label="Ilustrasi membuka URL PC di browser laptop lalu langsung masuk ke daftar profil Netflix">
+            <rect x="20" y="14" width="300" height="126" rx="8" fill="#19181b" stroke="#464446" stroke-width="2"/>
+            <rect x="20" y="14" width="300" height="30" rx="8" fill="#242125"/>
+            <rect x="20" y="34" width="300" height="10" fill="#242125"/>
+            <circle cx="36" cy="29" r="3.5" fill="#464446"/>
+            <circle cx="48" cy="29" r="3.5" fill="#464446"/>
+            <circle cx="60" cy="29" r="3.5" fill="#464446"/>
+            <rect x="76" y="21" width="226" height="16" rx="3" fill="#101012" stroke="#353034"/>
+            <text x="86" y="32" fill="#f1eee8" font-size="8.5" font-weight="700">https://netflix.com/?nftoken=...</text>
+
+            <rect x="28" y="52" width="284" height="80" rx="4" fill="#0b0b0d"/>
+            <rect x="154" y="62" width="32" height="4" rx="2" fill="#e50914"/>
+            <text x="170" y="80" text-anchor="middle" fill="#f1eee8" font-size="10" font-weight="700">Siapa yang menonton?</text>
+            <rect x="82" y="90" width="34" height="30" rx="4" fill="#242125" stroke="#464446"/>
+            <rect x="128" y="90" width="34" height="30" rx="4" fill="#242125" stroke="#e50914"/>
+            <rect x="174" y="90" width="34" height="30" rx="4" fill="#242125" stroke="#464446"/>
+            <rect x="220" y="90" width="34" height="30" rx="4" fill="#242125" stroke="#464446"/>
+          </svg>
+        `,
+        steps: [
+          {
+            title: "Logout akun lama atau buka Incognito",
+            desc: "Pastikan browser (Chrome, Edge, Safari, atau Firefox) tidak sedang login akun Netflix lain agar sesi tidak bentrok."
+          },
+          {
+            title: "Klik Buka atau Salin Link PC / Laptop",
+            desc: "Pilih kartu PC / Laptop pada hasil klaim, lalu klik tombol Buka secara langsung atau salin tautannya."
+          },
+          {
+            title: "Tempel URL di address bar lalu tekan Enter",
+            desc: "Buka URL pada tab baru dalam waktu 1 jam sejak link diterima agar token login masih aktif."
+          },
+          {
+            title: "Pilih profil dan langsung tonton",
+            desc: "Netflix terbuka otomatis tanpa email/password. Sesi tetap aktif selama cookies browser tidak dihapus."
+          }
+        ]
+      }
+    };
+
+    const tutTabButtons = Array.from(document.querySelectorAll(".tutorial-tab-btn"));
+    const tutPanel = $("tutorialPanel");
+    const tutDeviceEyebrow = $("tutDeviceEyebrow");
+    const tutUrlBadge = $("tutUrlBadge");
+    const tutCardTitle = $("tutCardTitle");
+    const tutCardLead = $("tutCardLead");
+    const tutStepsList = $("tutStepsList");
+    const tutTipStrip = $("tutTipStrip");
+    const btnTutClaimNow = $("btnTutClaimNow");
+    const btnTutNextDevice = $("btnTutNextDevice");
+    const tutDiagramEyebrow = $("tutDiagramEyebrow");
+    const tutDiagramCanvas = $("tutDiagramCanvas");
+    const tutDiagramCaption = $("tutDiagramCaption");
+    let activeTutorialDevice = "tv";
+
+    function renderLoginTutorial(deviceKey) {
+      const key = LOGIN_TUTORIAL_DATA[deviceKey] ? deviceKey : "tv";
+      const data = LOGIN_TUTORIAL_DATA[key];
+      activeTutorialDevice = key;
+
+      tutTabButtons.forEach((btn) => {
+        const isSelected = btn.getAttribute("data-device") === key;
+        btn.classList.toggle("active", isSelected);
+        btn.setAttribute("aria-selected", String(isSelected));
+        btn.setAttribute("tabindex", isSelected ? "0" : "-1");
+      });
+
+      if (tutPanel) tutPanel.setAttribute("aria-labelledby", data.tabId);
+      if (tutDeviceEyebrow) tutDeviceEyebrow.textContent = data.eyebrow;
+      if (tutUrlBadge) tutUrlBadge.textContent = data.urlBadge;
+      if (tutCardTitle) tutCardTitle.textContent = data.title;
+      if (tutCardLead) tutCardLead.textContent = data.lead;
+      if (tutDiagramEyebrow) tutDiagramEyebrow.textContent = data.diagramEyebrow;
+      if (tutDiagramCanvas) tutDiagramCanvas.innerHTML = data.diagramSvg;
+      if (tutDiagramCaption) tutDiagramCaption.textContent = data.diagramCaption;
+
+      if (tutStepsList) {
+        tutStepsList.innerHTML = data.steps.map((step, idx) => `
+          <li>
+            <span class="tutorial-step-num">${String(idx + 1).padStart(2, "0")}</span>
+            <div class="tutorial-step-body">
+              <strong>${step.title}</strong>
+              <p>${step.desc}</p>
+            </div>
+          </li>
+        `).join("");
+      }
+
+      if (tutTipStrip) {
+        if (data.tip) {
+          tutTipStrip.textContent = data.tip;
+          tutTipStrip.style.display = "block";
+        } else {
+          tutTipStrip.textContent = "";
+          tutTipStrip.style.display = "none";
+        }
+      }
+
+      if (btnTutNextDevice) {
+        btnTutNextDevice.textContent = data.nextLabel;
+        btnTutNextDevice.setAttribute("data-next-device", data.nextKey);
+      }
+    }
+
+    window.openLoginTutorial = (deviceKey = "tv") => {
+      renderLoginTutorial(deviceKey);
+      const section = $("panduan");
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
+
+    tutTabButtons.forEach((btn, index) => {
+      btn.addEventListener("click", () => {
+        renderLoginTutorial(btn.getAttribute("data-device"));
+      });
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const dir = e.key === "ArrowRight" ? 1 : -1;
+          const nextBtn = tutTabButtons[(index + dir + tutTabButtons.length) % tutTabButtons.length];
+          renderLoginTutorial(nextBtn.getAttribute("data-device"));
+          nextBtn.focus();
+        }
+      });
+    });
+
+    if (btnTutNextDevice) {
+      btnTutNextDevice.addEventListener("click", () => {
+        const nextKey = btnTutNextDevice.getAttribute("data-next-device") || "mobile";
+        renderLoginTutorial(nextKey);
+      });
+    }
+
+    if (btnTutClaimNow) {
+      btnTutClaimNow.addEventListener("click", () => {
+        const claimTabBtn = $("tabBtnClaim");
+        if (claimTabBtn) claimTabBtn.click();
+        const card = $("mainClaimCard");
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+        setTimeout(() => {
+          const inp = $("unifiedCodeInput");
+          if (inp && !inp.value.trim()) inp.focus();
+        }, 300);
+      });
+    }
+
+    renderLoginTutorial("tv");
   </script>
 <script src="/red-room.js" defer></script>
 </body>

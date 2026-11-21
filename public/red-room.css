@@ -4,3 +4,48 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}body{font-family:Arial,Helve
 @media(max-width:700px){.container{padding:0 20px}.portal-nav{min-height:76px}.portal-brand{font-size:26px}.portal-brand i{height:24px;width:7px}.portal-nav nav>a:first-child,.portal-nav nav>button{display:none}.support-link{border:0;padding:0;font-size:12px}.portal-hero{grid-template-columns:1fr;padding:28px 0 27px;gap:20px}.hero-eyebrow{font-size:9px;letter-spacing:1.3px}.portal-hero h1{font-size:clamp(45px,13.3vw,70px);margin:25px 0 24px}.hero-description{font-size:14px}.hero-description br{display:none}.hero-steps{display:none}.cinema-art{width:min(340px,100%);justify-self:center}.tabs-nav{gap:0;margin-bottom:20px}.tab-btn{font-size:12px;padding:12px 8px;justify-content:center;min-height:44px}.tab-number{display:none}.claim-workspace{grid-template-columns:1fr;gap:15px}.card{padding:22px 18px}.card-title h2{font-size:29px;max-width:290px}.form-eyebrow{font-size:9px;margin-bottom:22px}.form-description{font-size:13px}.text-input{min-height:48px;font-size:13px}.btn{font-size:13px;min-height:46px}.form-group label{font-size:11px}.portal-guide{border:0;padding:12px 0 0}.portal-guide h2{font-size:24px}.portal-guide h2 br{display:none}.portal-guide ol{margin-top:25px}.portal-guide li{padding-left:40px}.device-strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:15px;padding:25px 0}.device-strip>p{grid-column:1/-1}.device-strip h3{font-size:14px}.device-strip article p{font-size:11px}.device-strip article>span{font-size:29px}.faq-title{font-size:21px}.faq-question{font-size:13px}.grid-stats{grid-template-columns:1fr}.devices-grid{grid-template-columns:1fr}.device-actions{flex-wrap:wrap}.packages-grid{grid-template-columns:1fr}.pkg-card{padding:24px}.pkg-price{font-size:32px}.toolbar{flex-wrap:wrap}.toolbar-left,.toolbar-right{flex-wrap:wrap}footer{width:calc(100% - 40px);flex-direction:column;gap:22px;padding:25px 0 30px}footer>div:last-child{text-align:left}.step-status{font-size:10px}.step-title{font-size:13px}.step-desc{font-size:11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 #mainClaimCard .card-title,#mainClaimCard .card-title h2,#cookieCard .card-title{color:#171719}.portal-brand{font-family:Arial,Helvetica,sans-serif}#cookieCard textarea{min-height:184px}.text-input:focus-visible,textarea:focus-visible{outline:2px solid #b30710;outline-offset:2px}
+.login-tutorial-section{border-top:1px solid #302e30;padding:42px 0 34px;margin-top:8px}
+.tutorial-header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+.tutorial-heading-group .hero-eyebrow{margin-bottom:10px}
+.tutorial-heading-group h2{font-size:clamp(26px,3vw,36px);line-height:1.12;letter-spacing:-1px;font-weight:700;color:#f1eee8;margin:0 0 8px}
+.tutorial-heading-group p{font-size:14px;color:#aaa3a0;margin:0}
+.tutorial-tabs{display:inline-flex;background:#161618;border:1px solid #302e30;border-radius:6px;padding:6px;gap:6px}
+.tutorial-tab-btn{min-height:44px;padding:10px 18px;border:0;border-radius:4px;background:transparent;color:#aaa3a0;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .16s ease,color .16s ease}
+.tutorial-tab-btn:hover{color:#f1eee8;background:rgba(255,255,255,.05)}
+.tutorial-tab-btn.active{background:#e50914;color:#fff}
+.tutorial-tab-num{font-size:11px;opacity:.85}
+.tutorial-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.tutorial-paper-card{background:#f1eee8;color:#171719;border-radius:8px;padding:32px;display:flex;flex-direction:column;justify-content:space-between}
+.tutorial-card-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tutorial-device-eyebrow{font-size:11px;font-weight:700;letter-spacing:1.5px;color:#b30710;text-transform:uppercase}
+.tutorial-url-badge{background:#e3ddd7;border:1px solid #c8c2bc;border-radius:4px;padding:6px 12px;font-size:11px;font-weight:700;color:#282527;max-width:100%;overflow-wrap:anywhere}
+.tutorial-card-title{font-size:28px;line-height:1.18;letter-spacing:-.8px;font-weight:700;color:#171719;margin:0 0 8px}
+.tutorial-card-lead{font-size:14px;line-height:1.5;color:#5c5856;margin:0 0 18px}
+.tutorial-steps{list-style:none;margin:0;padding:0;border-top:1px solid #d6d0c9}
+.tutorial-steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:16px 0;border-bottom:1px solid #ddd7d0}
+.tutorial-steps li:last-child{border-bottom:0}
+.tutorial-step-num{font-size:14px;font-weight:700;color:#b30710;padding-top:1px}
+.tutorial-step-body strong{display:block;font-size:15px;line-height:1.35;color:#171719;margin-bottom:4px}
+.tutorial-step-body p{margin:0;font-size:13px;line-height:1.5;color:#5c5856}
+.tutorial-tip-strip{margin-top:14px;padding:12px 14px;background:#e4ddd5;border:1px solid #c8c2bc;border-radius:6px;font-size:12.5px;line-height:1.5;color:#39312c}
+.tutorial-actions{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.tutorial-actions .btn-secondary{background:#e3ddd7;color:#282527;border:1px solid #c8c2bc}
+.tutorial-actions .btn-secondary:hover{background:#d8d0c8;color:#171719}
+.tutorial-companion{background:#19181b;border:1px solid #353034;border-radius:8px;padding:28px;display:flex;flex-direction:column;gap:22px}
+.tutorial-diagram-box{background:#101012;border:1px solid #302e30;border-radius:6px;padding:18px}
+.tutorial-diagram-eyebrow{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#99908c;text-transform:uppercase;margin:0 0 12px}
+.tutorial-diagram-svg{width:100%;height:auto;display:block}
+.tutorial-diagram-caption{margin:12px 0 0;font-size:12px;line-height:1.45;color:#aaa3a0}
+.tutorial-notes-heading{font-size:11px;font-weight:700;letter-spacing:1.6px;color:#c2bfbb;text-transform:uppercase;margin:0 0 12px}
+.tutorial-notes-list{display:flex;flex-direction:column;gap:12px}
+.tutorial-note-item{background:#131215;border:1px solid #2e2b30;border-radius:6px;padding:12px 14px}
+.tutorial-note-item.is-priority{border-left:3px solid #e50914}
+.tutorial-note-item strong{display:block;font-size:13px;color:#f1eee8;margin-bottom:4px}
+.tutorial-note-item p{margin:0;font-size:12px;line-height:1.45;color:#aaa3a0}
+.device-strip-btn{all:unset;display:block;cursor:pointer;border-radius:6px;padding:8px;margin:-8px;transition:background .16s ease}
+.device-strip-btn:hover{background:rgba(255,255,255,.04)}
+.device-strip-btn:focus-visible{outline:2px solid #f02530;outline-offset:4px}
+.btn-guide-link{background:transparent;color:#aaa3a0;border:1px solid #353034;padding:8px 12px;min-height:40px;font-size:12px;font-weight:600}
+.btn-guide-link:hover{color:#f1eee8;border-color:#f02530;background:rgba(229,9,20,.08)}
+@media(max-width:1100px){.tutorial-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.login-tutorial-section{padding:28px 0 24px}.tutorial-header{align-items:stretch;gap:16px;margin-bottom:18px}.tutorial-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;padding:4px;gap:4px}.tutorial-tab-num{display:none}.tutorial-tab-btn{font-size:12px;padding:10px 6px;min-height:44px}.tutorial-paper-card{padding:20px 18px}.tutorial-card-title{font-size:21px}.tutorial-steps li{grid-template-columns:28px minmax(0,1fr);padding:13px 0}.tutorial-actions{flex-direction:column}.tutorial-actions .btn{width:100%}.tutorial-companion{padding:18px;gap:16px}}

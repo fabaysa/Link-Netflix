@@ -191,10 +191,13 @@ async function sendResultToUser(job, result) {
   if (result.pcUrl || result.mobileUrl || result.tvUrl) {
     const html = buildNetflixResultHtml(result);
     const buttons = result.urlButtons ? result.urlButtons.map((row) => [...row]) : [];
-    // Quick action buttons for same account or new account
+    // Quick action buttons for same account, new account, and login guide
     buttons.push([
       { text: "🔄 Ambil Link (Akun Sama)", callback_data: "ambil_akun_sama" },
       { text: "✨ Ambil Akun Baru", callback_data: "ambil_akun_baru" }
+    ]);
+    buttons.push([
+      { text: "📖 Cara Login URL (TV / HP / PC)", callback_data: "tutorial_login_new:tv" }
     ]);
     const extra = { reply_markup: { inline_keyboard: buttons } };
 
@@ -225,6 +228,9 @@ async function sendResultToUser(job, result) {
     keyboard.inline_keyboard.push([
       { text: "🔄 Ambil Link (Akun Sama)", callback_data: "ambil_akun_sama" },
       { text: "✨ Ambil Akun Baru", callback_data: "ambil_akun_baru" }
+    ]);
+    keyboard.inline_keyboard.push([
+      { text: "📖 Cara Login URL (TV / HP / PC)", callback_data: "tutorial_login_new:tv" }
     ]);
   }
   const extra = keyboard.inline_keyboard?.length ? { reply_markup: keyboard } : {};
