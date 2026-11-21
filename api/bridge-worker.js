@@ -11,6 +11,11 @@ import {
 import { executeNetflixBridgeFlow } from "../lib/netflix-bridge.js";
 import { parseGeneratePayload } from "../lib/country-button-finder.js";
 import {
+  decodeRelayJobPayload,
+  resolveClaimAccess,
+  shouldConsumeDailyQuota
+} from "../lib/claim-quota.js";
+import {
   consumeClaimQuota,
   getBridgeAccounts,
   getSetting,
@@ -325,16 +330,34 @@ async function processOneJob(job) {
   let client;
 
   try {
+    const {
+      isSameAccount,
+      relayText: payloadText,
+      savedCountry
+    } = decodeRelayJobPayload(job.input_payload);
+    const { isAutoGenerate, requestedCountry } = isSameAccount
+      ? { isAutoGenerate: false, requestedCountry: null }
+      : parseGeneratePayload(payloadText);
+
     if (job.telegram_user_id) {
       const requireWarranty = await getSetting("require_warranty", true);
       const isUserAdmin = isAdmin(job.telegram_user_id);
       if (!isUserAdmin && requireWarranty) {
         const warranty = await checkUserWarranty(job.telegram_user_id);
-        if (!warranty.hasActiveWarranty) {
+        const access = resolveClaimAccess({
+          isAdminUser: isUserAdmin,
+          requireWarranty,
+          isBanned: warranty.isBanned,
+          hasActiveWarranty: warranty.hasActiveWarranty,
+          remainingToday: warranty.remainingToday,
+          mode: isSameAccount ? "sama" : "baru",
+          hasSavedAccount: isSameAccount
+        });
+        if (!access.allowed) {
+          if (access.reason === "DAILY_LIMIT_EXCEEDED") {
+            throw new Error(`Akses dibatasi: Batas kuota harian (${warranty.dailyLimit}x) Anda telah habis.`);
+          }
           throw new Error("Akses dibatasi: Status akun Anda belum berlisensi VIP aktif.");
-        }
-        if (warranty.remainingToday <= 0) {
-          throw new Error(`Akses dibatasi: Batas kuota harian (${warranty.dailyLimit}x) Anda telah habis.`);
         }
       }
     }
@@ -349,9 +372,6 @@ async function processOneJob(job) {
     const connected = await connectAuthorizedUser(sessionToUse);
     client = connected.client;
 
-    const payloadText = String(job.input_payload || "").trim();
-    const { isAutoGenerate, requestedCountry } = parseGeneratePayload(payloadText);
-
     let result = null;
     let lastError = null;
     let successfulTarget = null;
@@ -361,6 +381,11 @@ async function processOneJob(job) {
       if (resultDeliveredEarly) return;
       resultDeliveredEarly = true;
 
+      const resolvedCountry = resObj.country || (isSameAccount ? savedCountry : null) || null;
+      if (resolvedCountry && !resObj.country) {
+        resObj.country = resolvedCountry;
+      }
+
       const extractedCookies =
         resObj.cookies ||
         extractCookiesFromResult(resObj) ||
@@ -369,7 +394,8 @@ async function processOneJob(job) {
       const storedResult = {
         bridge: "iLink-Netflix-v5.3",
         target: `@${targetBotName}`,
-        country: resObj.country || null,
+        mode: isSameAccount ? "sama" : "baru",
+        country: resolvedCountry,
         requestedCountry: resObj.requestedCountry || requestedCountry || null,
         fallbackUsed: Boolean(resObj.fallbackUsed),
         pcUrl: resObj.pcUrl || null,
@@ -392,13 +418,13 @@ async function processOneJob(job) {
       if (extractedCookies && job.telegram_user_id) {
         tasks.push(
           saveUserLastAccountCookies(job.telegram_user_id, extractedCookies, {
-            country: resObj.country || null,
+            country: resolvedCountry,
             targetBot: targetBotName
           }).catch((err) => console.warn("saveUserLastAccountCookies failed:", err.message))
         );
       }
 
-      if (job.telegram_user_id) {
+      if (shouldConsumeDailyQuota({ telegramUserId: job.telegram_user_id, isSameAccount })) {
         tasks.push(
           consumeClaimQuota(job.telegram_user_id).catch((err) =>
             console.warn("consumeClaimQuota failed:", err.message)

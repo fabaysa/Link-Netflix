@@ -4,6 +4,7 @@ import { sendMessage, sendPlainMessage, editMessage, botApi } from "../lib/teleg
 import { maxRelayChars, normalizeRelayText } from "../lib/input.js";
 import { enqueueJob } from "../lib/queue.js";
 import { kickBridgeWorker } from "../lib/kick-worker.js";
+import { encodeSameAccountPayload, resolveClaimAccess } from "../lib/claim-quota.js";
 import {
   upsertUser,
   checkUserWarranty,
@@ -1167,48 +1168,37 @@ async function handleAmbilToken(chatId, from, mode = null, selectedCountry = nul
     return;
   }
 
-  if (!isAdminUser && requireWarranty && warranty.remainingToday <= 0) {
-    await sendMessage(
-      chatId,
-      [
-        "⚠️ <b>Batas Harian Tercapai</b>",
-        "",
-        `Kuota klaim harian Anda hari ini sudah habis (Maksimal <b>${warranty.dailyLimit}x</b> per hari).`,
-        "Kuota akan direset kembali pada pukul 00:00 WIB.",
-        "",
-        "Silakan kembali besok atau hubungi admin jika butuh limit tambahan."
-      ].join("\n"),
-      {
-        reply_markup: {
-          inline_keyboard: [
-            [{ text: "🔍 Cek Kuota", callback_data: "cek" }],
-            [{ text: "💬 Hubungi Bantuan", callback_data: "bantuan" }]
-          ]
-        }
-      }
-    );
-    return;
-  }
-
   // Cek apakah ada cookies akun tersimpan untuk user ini
   const lastAccount = await getUserLastAccountCookies(from?.id);
+  const hasSavedAccount = Boolean(lastAccount?.cookies);
+  const hasNewQuota = isAdminUser || !requireWarranty || warranty.remainingToday > 0;
 
   // Jika mode belum ditentukan, dan user punya cookies tersimpan, tampilkan pilihan singkat & bagus
   if (!mode) {
-    if (lastAccount?.cookies) {
+    if (hasSavedAccount) {
       const region = lastAccount.country ? ` (${esc(lastAccount.country)})` : "";
       const text = [
         "🍿 <b>Pilihan Link Login Netflix</b>",
         "",
         `Akun sebelumnya masih tersimpan${region}.`,
+        hasNewQuota
+          ? "💡 <i>Ambil Akun Sama tidak mengurangi kredit harian Anda.</i>"
+          : `⚠️ <i>Kuota akun baru hari ini habis (0/${warranty.dailyLimit}), namun <b>Akun Sama</b> tetap bisa dipakai tanpa kredit harian.</i>`,
+        "",
         "Pilih link yang ingin Anda generate:"
       ].join("\n");
 
+      const primaryRow = hasNewQuota
+        ? [
+            { text: "🔄 Akun Sama (Bebas Kredit)", callback_data: "ambil_akun_sama" },
+            { text: "✨ Akun Baru", callback_data: "ambil_akun_baru" }
+          ]
+        : [
+            { text: "🔄 Akun Sama (Bebas Kredit)", callback_data: "ambil_akun_sama" }
+          ];
+
       const keyboard = [
-        [
-          { text: "🔄 Akun Sama", callback_data: "ambil_akun_sama" },
-          { text: "✨ Akun Baru", callback_data: "ambil_akun_baru" }
-        ],
+        primaryRow,
         [{ text: "🔙 Kembali ke Menu", callback_data: "start" }]
       ];
 
@@ -1220,21 +1210,57 @@ async function handleAmbilToken(chatId, from, mode = null, selectedCountry = nul
     mode = "baru";
   }
 
-  if (mode === "sama") {
-    if (!lastAccount?.cookies) {
-      return renderUserCountrySelection(chatId, sourceMessageId);
-    }
+  const access = resolveClaimAccess({
+    isAdminUser,
+    requireWarranty,
+    isBanned: warranty.isBanned,
+    hasActiveWarranty: warranty.hasActiveWarranty,
+    remainingToday: warranty.remainingToday,
+    mode,
+    hasSavedAccount
+  });
 
+  if (!access.allowed && access.reason === "DAILY_LIMIT_EXCEEDED") {
+    const limitKeyboard = [];
+    if (hasSavedAccount) {
+      limitKeyboard.push([{ text: "🔄 Ambil Akun Sama (Bebas Kredit)", callback_data: "ambil_akun_sama" }]);
+    }
+    limitKeyboard.push([
+      { text: "🔍 Cek Kuota", callback_data: "cek" },
+      { text: "💬 Hubungi Bantuan", callback_data: "bantuan" }
+    ]);
+
+    await sendMessage(
+      chatId,
+      [
+        "⚠️ <b>Batas Harian Akun Baru Tercapai</b>",
+        "",
+        `Kuota klaim akun baru hari ini sudah habis (Maksimal <b>${warranty.dailyLimit}x</b> per hari).`,
+        "Kuota akan direset kembali pada pukul 00:00 WIB.",
+        hasSavedAccount
+          ? "\n💡 <i>Anda tetap bisa klik <b>Ambil Akun Sama</b> di bawah tanpa mengurangi kredit harian.</i>"
+          : "\nSilakan kembali besok atau hubungi admin jika butuh limit tambahan."
+      ].join("\n"),
+      {
+        reply_markup: {
+          inline_keyboard: limitKeyboard
+        }
+      }
+    );
+    return;
+  }
+
+  if (access.finalMode === "sama") {
     const progress = await sendMessage(
       chatId,
-      "⏳ <b>Memproses Akun Tersimpan...</b>\n\nSedang generate link login baru untuk akun yang sama..."
+      "⏳ <b>Memproses Akun Tersimpan...</b>\n\nSedang generate link login baru untuk akun yang sama (tanpa mengurangi kredit harian)..."
     );
 
     const job = await enqueueJob({
       telegramUserId: from?.id,
       chatId,
       inputType: "text",
-      payload: lastAccount.cookies,
+      payload: encodeSameAccountPayload(lastAccount.cookies, lastAccount.country),
       progressMessageId: progress.message_id,
       debugMode: false
     });

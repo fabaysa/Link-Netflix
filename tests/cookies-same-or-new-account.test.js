@@ -10,6 +10,12 @@ import {
   getUserLastAccountCookies,
   clearUserLastAccountCookies
 } from "../lib/store.js";
+import {
+  encodeSameAccountPayload,
+  decodeRelayJobPayload,
+  resolveClaimAccess,
+  shouldConsumeDailyQuota
+} from "../lib/claim-quota.js";
 
 test("extractCookiesFromText: should parse various cookie formats correctly", () => {
   // 1. JSON Array of cookies
@@ -146,4 +152,77 @@ test("flow logic: same account vs new account payload separation", () => {
   const newAccount = determineJobPayload("baru", testCookies);
   assert.equal(newAccount.payload, "generate");
   assert.equal(newAccount.isSameAccount, false);
+});
+
+test("claim-quota: same account encodes/decodes cleanly and does not consume or block on 0 daily credit", () => {
+  const sampleCookies = JSON.stringify([{ name: "NetflixId", value: "v%3D3%26same" }]);
+  const encoded = encodeSameAccountPayload(sampleCookies, "sg");
+  const decoded = decodeRelayJobPayload(encoded);
+
+  assert.equal(decoded.isSameAccount, true);
+  assert.equal(decoded.relayText, sampleCookies);
+  assert.equal(decoded.savedCountry, "SG");
+
+  const manualDecoded = decodeRelayJobPayload(sampleCookies);
+  assert.equal(manualDecoded.isSameAccount, false);
+  assert.equal(manualDecoded.relayText, sampleCookies);
+  assert.equal(manualDecoded.savedCountry, null);
+
+  // Kuota habis (0), garansi VIP masih aktif, ada akun tersimpan:
+  // - mode "sama" tetap diizinkan dan tidak memotong kuota harian
+  const sameAtZero = resolveClaimAccess({
+    hasActiveWarranty: true,
+    remainingToday: 0,
+    mode: "sama",
+    hasSavedAccount: true
+  });
+  assert.deepEqual(sameAtZero, {
+    allowed: true,
+    reason: null,
+    finalMode: "sama",
+    requiresDailyQuota: false
+  });
+  assert.equal(shouldConsumeDailyQuota({ telegramUserId: 12345, isSameAccount: true }), false);
+
+  // - mode "baru" ditolak saat kuota 0
+  const newAtZero = resolveClaimAccess({
+    hasActiveWarranty: true,
+    remainingToday: 0,
+    mode: "baru",
+    hasSavedAccount: true
+  });
+  assert.equal(newAtZero.allowed, false);
+  assert.equal(newAtZero.reason, "DAILY_LIMIT_EXCEEDED");
+
+  // - mode "sama" tanpa akun tersimpan jatuh ke "baru" -> tetap ditolak saat kuota 0
+  const sameWithoutSavedAtZero = resolveClaimAccess({
+    hasActiveWarranty: true,
+    remainingToday: 0,
+    mode: "sama",
+    hasSavedAccount: false
+  });
+  assert.equal(sameWithoutSavedAtZero.allowed, false);
+  assert.equal(sameWithoutSavedAtZero.finalMode, "baru");
+  assert.equal(sameWithoutSavedAtZero.reason, "DAILY_LIMIT_EXCEEDED");
+
+  // - garansi expired tetap memblokir "sama"
+  const sameExpired = resolveClaimAccess({
+    hasActiveWarranty: false,
+    remainingToday: 5,
+    mode: "sama",
+    hasSavedAccount: true
+  });
+  assert.equal(sameExpired.allowed, false);
+  assert.equal(sameExpired.reason, "WARRANTY_EXPIRED");
+
+  // - cookies manual tetap memakai & mengurangi kredit harian
+  const manualAtZero = resolveClaimAccess({
+    hasActiveWarranty: true,
+    remainingToday: 0,
+    mode: "manual",
+    hasSavedAccount: true
+  });
+  assert.equal(manualAtZero.allowed, false);
+  assert.equal(manualAtZero.reason, "DAILY_LIMIT_EXCEEDED");
+  assert.equal(shouldConsumeDailyQuota({ telegramUserId: 12345, isSameAccount: false }), true);
 });

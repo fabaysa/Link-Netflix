@@ -1068,7 +1068,7 @@
 
           <!-- Banner jika ada sesi akun tersimpan -->
           <div id="bannerSavedAccount" style="display:none; margin-top:14px; padding:10px 14px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.25); border-radius:var(--radius-sm); font-size:0.85rem; color:#fcd34d;">
-            💾 <b>Akun Sebelumnya Masih Tersimpan (<span id="savedCountryCode">ID</span>):</b> Anda dapat memperpanjang link pada akun yang sama atau mengambil akun baru.
+            💾 <b>Akun Sebelumnya Masih Tersimpan (<span id="savedCountryCode">ID</span>):</b> Anda dapat memperpanjang link pada akun yang sama <b style="color:#10b981;">(tanpa mengurangi kredit harian)</b><span id="savedAccountQuotaNote"></span>.
           </div>
 
           <!-- Banner jika voucher belum pernah di-redeem -->
@@ -1082,7 +1082,7 @@
               <span>✨ Ambil Akun Baru</span>
             </button>
             <button class="btn btn-secondary" id="btnClaimSame" type="button" style="flex:1;" disabled>
-              <span>🔄 Ambil Akun Sama</span>
+              <span>🔄 Ambil Akun Sama (Bebas Kredit)</span>
             </button>
           </div>
 
@@ -1961,6 +1961,7 @@
     const valRemaining = $("valRemaining");
     const bannerSavedAccount = $("bannerSavedAccount");
     const savedCountryCode = $("savedCountryCode");
+    const savedAccountQuotaNote = $("savedAccountQuotaNote");
     const bannerUnredeemed = $("bannerUnredeemed");
     const unredeemedPkgTitle = $("unredeemedPkgTitle");
 
@@ -2180,13 +2181,19 @@
         valRemaining.textContent = `${status.remainingToday || 0} klaim tersisa`;
 
         btnClaimNew.disabled = status.remainingToday <= 0;
-        btnClaimSame.disabled = !status.hasSavedAccount || status.remainingToday <= 0;
+        btnClaimSame.disabled = !status.hasSavedAccount;
 
         if (status.hasSavedAccount) {
           bannerSavedAccount.style.display = "block";
           savedCountryCode.textContent = status.savedAccountCountry || "ID";
+          if (savedAccountQuotaNote) {
+            savedAccountQuotaNote.textContent = status.remainingToday <= 0
+              ? " — tetap aktif meski kuota akun baru hari ini sudah habis"
+              : " atau mengambil akun baru";
+          }
         } else {
           bannerSavedAccount.style.display = "none";
+          if (savedAccountQuotaNote) savedAccountQuotaNote.textContent = "";
         }
       } else {
         badgeStatus.className = "status-badge danger";
@@ -2345,10 +2352,14 @@
       clearInterval(claimTimerInterval);
       claimJobPoller.cancel();
       claimProgressCard.style.display = "none";
-      btnClaimNew.disabled = false;
-      if (currentStatus?.hasSavedAccount) {
-        btnClaimSame.disabled = false;
-      }
+      btnClaimNew.disabled = Boolean(
+        currentStatus &&
+        !currentStatus.needsActivation &&
+        (!currentStatus.hasActiveWarranty || currentStatus.remainingToday <= 0)
+      );
+      btnClaimSame.disabled = !(
+        currentStatus?.hasActiveWarranty && currentStatus?.hasSavedAccount
+      );
     }
 
     function pollClaimJob(jobId, code) {
@@ -2473,7 +2484,7 @@
                 </div>
                 <div class="expiry-tip-item">
                   <span class="tip-dot">✓</span>
-                  <span><b>Jika Terlanjur Kedaluwarsa:</b> Jangan khawatir, jika link melewati batas 1 jam sebelum sempat dibuka, Anda cukup klik tombol <b>Ambil Akun Baru</b> atau <b>Ambil Akun Sama</b> untuk membuat link login yang baru.</span>
+                  <span><b>Jika Terlanjur Kedaluwarsa:</b> Jangan khawatir, jika link melewati batas 1 jam sebelum sempat dibuka, Anda cukup klik tombol <b>Ambil Akun Baru</b> atau <b>Ambil Akun Sama</b> (bebas kredit harian) untuk membuat link login yang baru.</span>
                 </div>
               </div>
             </div>

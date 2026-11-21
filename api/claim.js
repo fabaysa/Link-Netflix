@@ -8,6 +8,10 @@ import {
   getSetting,
   isAdmin
 } from "../lib/store.js";
+import {
+  encodeSameAccountPayload,
+  resolveClaimAccess
+} from "../lib/claim-quota.js";
 
 function setCors(res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -48,44 +52,43 @@ export default async function handler(req, res) {
     const userId = status.userId;
     const isAdminUser = isAdmin(userId);
     const requireWarranty = await getSetting("require_warranty", true);
+    const lastAccount = reqMode === "sama" ? await getUserLastAccountCookies(userId) : null;
 
-    if (status.isBanned) {
-      return res.status(403).json({ ok: false, error: "Akun atau lisensi ini telah dinonaktifkan." });
-    }
+    const access = resolveClaimAccess({
+      isAdminUser,
+      requireWarranty,
+      isBanned: status.isBanned,
+      hasActiveWarranty: status.hasActiveWarranty,
+      remainingToday: status.remainingToday,
+      mode: reqMode,
+      hasSavedAccount: Boolean(lastAccount?.cookies)
+    });
 
-    if (!isAdminUser && requireWarranty && !status.hasActiveWarranty) {
-      return res.status(403).json({
-        ok: false,
-        code: "WARRANTY_EXPIRED",
-        error: "Lisensi garansi Anda belum aktif atau sudah kedaluwarsa. Silakan perpanjang paket atau redeem voucher baru."
-      });
-    }
-
-    if (!isAdminUser && requireWarranty && status.remainingToday <= 0) {
-      return res.status(429).json({
-        ok: false,
-        code: "DAILY_LIMIT_EXCEEDED",
-        error: `Batas klaim harian Anda hari ini sudah habis (Maksimal ${status.dailyLimit}x per hari). Kuota akan direset pukul 00:00 WIB.`
-      });
+    if (!access.allowed) {
+      if (access.reason === "BANNED") {
+        return res.status(403).json({ ok: false, error: "Akun atau lisensi ini telah dinonaktifkan." });
+      }
+      if (access.reason === "WARRANTY_EXPIRED") {
+        return res.status(403).json({
+          ok: false,
+          code: "WARRANTY_EXPIRED",
+          error: "Lisensi garansi Anda belum aktif atau sudah kedaluwarsa. Silakan perpanjang paket atau redeem voucher baru."
+        });
+      }
+      if (access.reason === "DAILY_LIMIT_EXCEEDED") {
+        return res.status(429).json({
+          ok: false,
+          code: "DAILY_LIMIT_EXCEEDED",
+          error: `Batas klaim akun baru hari ini sudah habis (Maksimal ${status.dailyLimit}x per hari). Kuota akan direset pukul 00:00 WIB.`
+        });
+      }
     }
 
     // Penentuan Payload berdasarkan Mode (Akun Baru vs Akun Sama)
-    let payload = "generate";
-    let finalMode = "baru";
-
-    if (reqMode === "sama") {
-      const lastAccount = await getUserLastAccountCookies(userId);
-      if (lastAccount?.cookies) {
-        payload = lastAccount.cookies;
-        finalMode = "sama";
-      } else {
-        payload = reqCountry ? `generate:${reqCountry}` : "generate";
-        finalMode = "baru";
-      }
-    } else {
-      payload = reqCountry ? `generate:${reqCountry}` : "generate";
-      finalMode = "baru";
-    }
+    const finalMode = access.finalMode;
+    const payload = finalMode === "sama"
+      ? encodeSameAccountPayload(lastAccount.cookies, lastAccount.country)
+      : (reqCountry ? `generate:${reqCountry}` : "generate");
 
     const job = await enqueueJob({
       telegramUserId: userId,
@@ -106,8 +109,9 @@ export default async function handler(req, res) {
       jobId: job.id,
       status: job.status,
       mode: finalMode,
+      consumesDailyQuota: access.requiresDailyQuota,
       message: finalMode === "sama"
-        ? "Sedang memproses link login baru untuk akun yang sama..."
+        ? "Sedang memproses link login baru untuk akun yang sama (tanpa mengurangi kredit harian)..."
         : "Permintaan klaim akun Netflix baru sedang diproses..."
     });
   } catch (error) {
