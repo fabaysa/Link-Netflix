@@ -287,3 +287,175 @@ test("executeNetflixBridgeFlow automatically bypasses Ad Gate when triggered on 
   assert.match(result.cookies, /NetflixId=/);
 });
 
+test("extractAdGateInfo dynamically detects changing URL gate messages while ignoring non-gate menus", () => {
+  // 1. Dynamic wording & arbitrary external domain URL button right after /start
+  const dynamicGateMsg = {
+    id: 301,
+    out: false,
+    message: "Halo! Akses dibatasi sementara, silakan selesaikan langkah singkat berikut dulu.",
+    buttons: [
+      [
+        { text: "📢 Join Channel", url: "https://t.me/some_channel_updates" },
+        { text: "🔓 Open Verification Link", url: "https://unlock-gate.example.org/token/abc987" }
+      ]
+    ]
+  };
+  const dynInfo = extractAdGateInfo(dynamicGateMsg);
+  assert.equal(dynInfo.isAdGate, true);
+  assert.equal(dynInfo.adUrl, "https://unlock-gate.example.org/token/abc987");
+
+  // 2. Arbitrary new text with generic URL button (no keywords in text or button label)
+  const genericUrlButtonMsg = {
+    id: 302,
+    out: false,
+    message: "Silakan lanjutkan melalui tautan mitra di bawah ini.",
+    replyMarkup: {
+      rows: [
+        {
+          buttons: [
+            { text: "➡️ Lanjutkan", url: "https://partner-reward.example.net/step1" }
+          ]
+        }
+      ]
+    }
+  };
+  const genInfo = extractAdGateInfo(genericUrlButtonMsg);
+  assert.equal(genInfo.isAdGate, true);
+  assert.equal(genInfo.adUrl, "https://partner-reward.example.net/step1");
+
+  // 3. Main menu that already has Generate button + Website URL must NOT be misclassified
+  const mainMenuMsg = {
+    id: 303,
+    out: false,
+    message: "Selamat datang! Klik Generate Now untuk mulai.",
+    buttons: [
+      [{ text: "🎬 Generate Now", data: Buffer.from("gen") }],
+      [{ text: "🌐 Official Website", url: "https://portal.example.com" }]
+    ]
+  };
+  assert.equal(extractAdGateInfo(mainMenuMsg).isAdGate, false);
+
+  // 4. Country menu must NOT be misclassified
+  const countryMenuMsg = {
+    id: 304,
+    out: false,
+    message: "Select a country:",
+    buttons: [
+      [
+        { text: "🇮🇩 Indonesia (3)", data: Buffer.from("id") },
+        { text: "🇸🇬 Singapore (2)", data: Buffer.from("sg") }
+      ]
+    ]
+  };
+  assert.equal(extractAdGateInfo(countryMenuMsg).isAdGate, false);
+});
+
+test("executeNetflixBridgeFlow handles dynamic URL gate after /start and sends photo for replyMarkup Working✅ button", async () => {
+  let msgIdCounter = 50;
+  let gateUnlocked = false;
+  let workingClicked = false;
+  let photoUploadedCount = 0;
+  const visitedUrls = [];
+
+  const messages = [{ id: 1, out: false, message: "Old message" }];
+
+  const mockFetch = async (url) => {
+    visitedUrls.push(url);
+    gateUnlocked = true;
+    // Simulasi bot langsung mengedit pesan atau mengirim menu negara setelah URL dibuka (tanpa pesan Thank You standar)
+    messages.push({
+      id: ++msgIdCounter,
+      out: false,
+      message: "🌍 Silakan pilih negara akun Netflix:",
+      replyMarkup: {
+        rows: [
+          {
+            buttons: [
+              { text: "🇮🇩 Indonesia (4)", data: Buffer.from("country_id") }
+            ]
+          }
+        ]
+      },
+      click: async () => {
+        // Mengembalikan URL login + tombol Working✅ hanya via replyMarkup.rows (tanpa msg.buttons)
+        const resultMsg = {
+          id: ++msgIdCounter,
+          out: false,
+          message: [
+            "🖥️ PC: https://netflix.com/?nftoken=DynPC",
+            "📱 Mobile: https://www.netflix.com/unsupported?nftoken=DynMob",
+            "📺 TV: https://www.netflix.com/tv9?nftoken=DynTV"
+          ].join("\n"),
+          replyMarkup: {
+            rows: [
+              {
+                buttons: [
+                  { text: "Working✅", data: Buffer.from("work_ok") }
+                ]
+              }
+            ]
+          },
+          click: async () => {
+            workingClicked = true;
+            messages.push({
+              id: ++msgIdCounter,
+              out: false,
+              message: "Silakan kirimkan screenshot bukti login sekarang."
+            });
+          }
+        };
+        messages.push(resultMsg);
+      }
+    });
+    return {
+      status: 200,
+      headers: { get: () => null, getSetCookie: () => [] },
+      text: async () => "<html>Verified</html>"
+    };
+  };
+
+  const mockClient = {
+    getEntity: async (target) => ({ username: target }),
+    getMessages: async () => [...messages],
+    sendMessage: async (_entity, { message }) => {
+      const sentMsg = { id: ++msgIdCounter, out: true, message };
+      messages.push(sentMsg);
+
+      if (message === "/start" && !gateUnlocked) {
+        messages.push({
+          id: ++msgIdCounter,
+          out: false,
+          message: "Pesan baru berubah-ubah: tekan tombol di bawah untuk membuka akses bot.",
+          buttons: [
+            [
+              {
+                text: "🔗 Buka Tautan Akses",
+                url: "https://dynamic-verify.example.com/session/xyz999"
+              }
+            ]
+          ]
+        });
+      }
+      return sentMsg;
+    },
+    sendFile: async () => {
+      photoUploadedCount++;
+      return { id: ++msgIdCounter, out: true };
+    }
+  };
+
+  const result = await executeNetflixBridgeFlow(mockClient, {
+    targetBot: "SSNetflixBot",
+    countryPriorities: ["ID"],
+    timeoutMs: 45000,
+    fetchImpl: mockFetch
+  });
+
+  assert.equal(result.ok, true);
+  assert.equal(visitedUrls.includes("https://dynamic-verify.example.com/session/xyz999"), true);
+  assert.equal(result.country, "ID");
+  assert.match(result.pcUrl, /DynPC/);
+  assert.equal(workingClicked, true, "Tombol Working✅ pada replyMarkup.rows harus diklik");
+  assert.equal(photoUploadedCount, 1, "Foto verifikasi harus dikirim ke bot tujuan");
+});
+
